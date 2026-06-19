@@ -2,10 +2,27 @@
 "use client";
 
 import { useAlert } from "@/hooks/useAlert";
+import api from "@/lib/api";
 import Link from "next/link";
 
 const AlertsPage = () => {
   const { alerts, isLoading } = useAlert();
+
+   const addShortageStock = async (alert: Alert) => {
+    const shortage = alert.min_stock_alert - alert.current_stock + 1; 
+
+    if (shortage <= 0) {
+      return;
+    }
+
+    await api.post("/api/v1/inventory/in", {
+    product_id:Number(alert.id),
+    quantity: Number(shortage),
+    note: "在庫不足のため入庫",
+  });
+
+  window.location.reload();
+};
 
   return (
     <div className="space-y-6">
@@ -27,6 +44,9 @@ const AlertsPage = () => {
                 key={alert.id}
                 className="bg-background-secondary border border-status-danger/30 rounded-xl p-5 flex items-center justify-between"
               >
+                <button onClick={() => addShortageStock(alert)}>
+                 不足分を入庫
+                </button>
                 <div>
                   <Link
                     href="/products"
